@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Easy MEP: DAR rate analysis and E&amp;M calculators</title>
+<meta name="description" content="Online rate analysis for DSR 2025 E&M items and design calculators for electrical, HVAC, fire and DG works.">
+<meta name="theme-color" content="#0f2a52">
+<script>
+/* ============ EDIT ONLY THIS PART ============ */
+const SITE = {
+  name:  "The Easy MEP",
+  email: "",               // contact email, e.g. "name@gmail.com"
+};
+/* TOOLS: the first one is the main tool (orange border).
+   To add a module, copy one line from { to }, and change it.
+   price: "Free" or "Paid".   status: "open" or "soon".
+   icon:  rate, market, calc, pipe, panel, cable, bill, tool */
+const TOOLS = [
+  { name: "DAR and DSR 2025 rate analysis", price: "Free", status: "open", icon: "rate",
+    link: "https://dar.theeasymep.in/",
+    text: "2,133 E&M items, with labour rates for your city and period. Makes the schedule of work and Excel." },
+  { name: "Market rate analysis", price: "Paid", status: "soon", icon: "market",
+    link: "",
+    text: "Everything in the DAR tool, plus items at market rate." },
+  { name: "Specification calculators", price: "Free", status: "open", icon: "calc",
+    link: "#specs",
+    text: "Design checks as per each specification. Some are free, the rest are paid." },
+];
+/* COMING SOON: names only. When one is ready, remove it here and add it in TOOLS. */
+const SOON = [
+  "Pump and pipeline", "Pipe network", "Chilled and condenser water pipes",
+  "LT panel designer", "APFC panel designer", "Motor feeder sizing",
+  "Pump and fan selection", "ELV and LAN design", "Final bill calculator",
+  "Deviation statement", "Lightning protection and earthing design",
+  "E&M specification notes",
+];
+/* ============ STOP EDITING HERE ============ */
+const SPECS = [
+  ["P1", "Internal electrical", "Part I, 2023", "#1c55b8"],
+  ["P2", "External electrical", "Part II, 2023", "#1b7336"],
+  ["SS", "Sub-stations", "Part IV, 2013", "#6a3fa0"],
+  ["WR", "Wet riser and sprinkler", "Part V, 2020", "#b3242f"],
+  ["FS", "Fire alarm", "Part VI, 2018", "#b02a70"],
+  ["DG", "DG sets", "Part VII, 2013", "#80502b"],
+  ["HV", "HVAC", "2024", "#00707a"],
+];
+/* code, specification, name, 1 = free */
+const CALCS = [
+  ["G1", "DG", "DG set rating selection (prime power)", 1],
+  ["G2", "DG", "Average power over 24 h (ISO 8528-1 prime power)", 0],
+  ["G3", "DG", "Exhaust stack height", 1],
+  ["G4", "DG", "Optimum silencer location & bellows", 0],
+  ["G5", "DG", "Daily fuel tank & running hours", 1],
+  ["G6", "DG", "Starting battery & starter cable", 0],
+  ["G7", "DG", "DG power cable / bus trunking (App VI)", 0],
+  ["G8", "DG", "DG foundation sizing", 0],
+  ["G9", "DG", "DG room size (open genset)", 0],
+  ["G10", "DG", "Quick selection rules: Part VII, CPCB IV+ & CEA 2023", 0],
+  ["A1", "FS", "Number of detectors and zones (App IV Tables 1-2)", 0],
+  ["A2", "FS", "UPS and battery backup for any load", 1],
+  ["H1", "HV", "Cooling tower: range, approach, effectiveness, water losses", 0],
+  ["H2", "HV", "Chilled / condenser water flow and pump power", 1],
+  ["H3", "HV", "Supply air quantity from sensible load", 1],
+  ["H4", "HV", "Basement car park ventilation", 0],
+  ["H5", "HV", "Duct sizing, equivalent diameter and sheet thickness", 0],
+  ["H6", "HV", "Chiller efficiency conversions", 1],
+  ["H7", "HV", "Outdoor air in breathing zone (Table 2.2)", 0],
+  ["H8", "HV", "Outdoor design conditions by city (Table 2.1)", 0],
+  ["H9", "HV", "Minimum ISEER compliance: chillers & VRF", 0],
+  ["H10", "HV", "Kitchen hood exhaust (Table 2.6)", 0],
+  ["H11", "HV", "Mechanical ventilation by air changes (Table 2.4)", 0],
+  ["H12", "HV", "Heat load calculation: Appendix D proforma (metric)", 0],
+  ["I1", "P1", "Voltage drop in copper wiring / cable (Table A-1 resistance)", 1],
+  ["I2", "P1", "Automatic disconnection: fault loop impedance (TN) / earth resistance (TT)", 0],
+  ["I3", "P1", "Indoor lighting: lumen method & lighting power density", 1],
+  ["I4", "P1", "Lightning: collection area and expected flashes to structure", 0],
+  ["I5", "P1", "Planning quick checks: PF correction & renewable capacity", 0],
+  ["I6", "P1", "Interior lighting power: building area method (Tables 2.1-2.3)", 0],
+  ["I7", "P1", "Protective earthing conductor size (Tables F-5, F-6)", 0],
+  ["I8", "P1", "LPS: mesh, down conductors, separation distance, earth electrode", 0],
+  ["I9", "P1", "Conduit size for number of cables (Table 4.1)", 1],
+  ["I10", "P1", "Motor full-load current, starting current & IE efficiency (Tables 11-A to 11-D)", 0],
+  ["E1", "P2", "Aluminium cable voltage drop & distribution loss (Table 1(D))", 1],
+  ["E2", "P2", "XLPE cable short-circuit withstand (Table 1(B))", 0],
+  ["E3", "P2", "Road lighting: average illuminance and pole spacing", 1],
+  ["E4", "P2", "MS cable tray: permissible loads (Table IV)", 1],
+  ["E5", "P2", "LV cable sizing with rating factors (Tables VII-IX, XI-XVI)", 0],
+  ["E6", "P2", "Overhead line voltage drop & loss (AAC / ACSR / AAAC)", 0],
+  ["F1", "SS", "Fault level & full load current", 1],
+  ["F2", "SS", "Earth strip for bus trunking", 0],
+  ["F3", "SS", "Cable short-circuit rating", 0],
+  ["F4", "SS", "Transformer loss check", 0],
+  ["F5", "SS", "Busbar current density", 0],
+  ["F6", "SS", "Bus trunking voltage drop & expansion joints", 0],
+  ["F7", "SS", "Cable distribution loss & voltage drop", 0],
+  ["F8", "SS", "Capacitor discharge resistor", 0],
+  ["F9", "SS", "Quick selection rules", 0],
+  ["F10", "SS", "Capacitor bank sizing for power factor improvement", 1],
+  ["F11", "SS", "Transformer capacity from load", 0],
+  ["F12", "SS", "Fault level at LV bus and at end of a feeder cable", 0],
+  ["F13", "SS", "Transformer / sub-station room ventilation", 0],
+  ["F14", "SS", "Earth electrode resistance (IS 3043)", 1],
+  ["F15", "SS", "LT cable size from current rating & derating", 0],
+  ["F16", "SS", "DG set sizing (preliminary)", 0],
+  ["F17", "SS", "Transformer loss check against IS 1180 (Pt 1):2014 Amd 4 levels", 0],
+  ["F18", "SS", "CEA Safety Regulations 2023: sub-station requirement check", 0],
+  ["W1", "WR", "Main fire pump head, power, diesel engine & fuel tank", 0],
+  ["W2", "WR", "Terrace pump and jockey pump duty", 1],
+  ["W3", "WR", "Orifice plate selection at a landing valve (Table 4.2)", 0],
+  ["W4", "WR", "Number of sprinklers, design flow and spares", 0],
+  ["W5", "WR", "Minimum firefighting installations by occupancy (Appendix A)", 0],
+  ["W6", "WR", "Number of risers, yard hydrants and pump pipe sizes", 0],
+  ["hvac", "HV", "HVAC designer: heat load to chiller, ducts and pipes", 0],
+  ["heatload", "HV", "Heat load for many rooms", 0]
+];
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2a52;--ink:#14294a;--soft:#51617b;--line:#d5dde9;--mist:#f3f6fb;--orange:#f58220;--ohi:#ffa14d;
+ --head:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;--body:Barlow,system-ui,Roboto,Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 16px/1.5 var(--body);color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+ul{list-style:none;padding:0}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.w{max-width:1080px;margin:auto;padding:0 16px}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .w{display:flex;align-items:center;justify-content:space-between;min-height:54px;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font:700 20px/1 var(--head);color:var(--navy);white-space:nowrap}
+.brand svg{width:28px;height:28px;flex:none}
+nav{display:flex;font-weight:600;font-size:15px}
+nav a{padding:13px 7px}nav a:hover{color:#a84e00}
+.hero{background:var(--navy);color:#fff}
+.hero .w{padding-top:26px;padding-bottom:0}
+h1{font:700 clamp(29px,7.6vw,46px)/1.08 var(--head);max-width:17ch;text-wrap:balance}
+.hero p{color:#cfdbef;margin:10px 0 18px;max-width:44ch}
+.btn{display:inline-block;font:600 17px/1.2 var(--body);padding:13px 20px;border-radius:5px;background:var(--orange);color:#14213a}
+.btn:hover{background:var(--ohi)}
+.find{position:relative;margin-top:14px;max-width:440px}
+.find input{width:100%;font:400 16px/1.3 var(--body);padding:12px 14px 12px 42px;border:0;border-radius:5px;color:var(--ink);background:#fff}
+.find input::placeholder{color:#5d6c85}
+.find>svg{position:absolute;left:13px;top:13px;width:19px;height:19px}
+#hits{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 4px);background:#fff;color:var(--ink);border-radius:5px;box-shadow:0 10px 28px rgba(5,18,42,.35);max-height:330px;overflow:auto}
+#hits a,#hits p{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 14px;margin:0;color:var(--ink);max-width:none}
+#hits li+li{border-top:1px solid var(--line)}
+#hits a:hover,#hits a:focus{background:var(--mist)}
+#hits small{display:block;color:var(--soft);font-size:14px}
+.scene{display:block;width:100%;max-width:520px;margin:18px auto 0}
+section{padding:30px 0}
+h2{font:700 25px/1.15 var(--head);color:var(--navy);margin-bottom:12px}
+.lead{color:var(--soft);margin:-6px 0 14px;max-width:62ch}
+.tag{flex:none;font-weight:600;font-size:13px;line-height:1.5;padding:0 7px;border-radius:3px;white-space:nowrap}
+.Free{background:#d8f2e2;color:#075a30}.Paid{background:#ffe3c4;color:#743600}
+.tools{display:grid;gap:10px}
+.t{display:grid;grid-template-columns:38px 1fr;gap:0 12px;border:1px solid var(--line);border-radius:6px;padding:13px;height:100%}
+a.t:hover{border-color:var(--navy)}
+.t.main{border:2px solid var(--orange)}
+.ic{width:38px;height:38px;border-radius:6px;background:#e8eef8;color:var(--navy);display:grid;place-items:center}
+.main .ic{background:var(--orange)}
+.ic svg,.s svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t h3{font:700 19px/1.2 var(--head);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.t p{color:var(--soft);font-size:15px;line-height:1.42;margin-top:3px}
+.t b{display:block;margin-top:6px;font-weight:600;font-size:15px;color:#a84e00}.t b.wait{color:var(--soft)}
+.mist{background:var(--mist)}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.s{display:block;height:100%;color:#fff;background:var(--k);border-radius:6px;padding:11px 12px}
+.specs li:last-child:nth-child(odd){grid-column:span 2}
+.s:hover{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+.s strong{display:block;font:700 18px/1.15 var(--head);margin-top:5px}
+.s span{display:block;font-size:14px;line-height:1.35;margin-top:2px}
+.free{columns:1}
+.free li{break-inside:avoid;border-bottom:1px solid var(--line)}
+.free a{display:flex;gap:10px;align-items:center;padding:9px 0;min-height:44px;line-height:1.3}
+.free a:hover{color:#a84e00}
+.free i{flex:none;width:9px;height:22px;border-radius:2px;background:var(--k)}
+.free li:nth-child(n+7){display:none}.free.all li{display:block}
+.more{font:600 16px var(--body);color:var(--navy);background:#fff;border:1.5px solid var(--navy);border-radius:5px;padding:10px 16px;margin-top:14px;cursor:pointer}
+.soon{border-top:1px solid var(--line);padding:18px 0;color:var(--soft);font-size:15px}
+.soon strong{color:var(--ink)}
+footer{background:var(--navy);color:#cfdbef;padding:28px 0 34px;font-size:15px}
+footer h2{color:#fff;margin-bottom:6px}
+footer p{max-width:70ch;margin-bottom:12px}
+footer .btn{margin-bottom:16px;overflow-wrap:anywhere}
+@media(min-width:760px){
+ .hero .w{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:end;padding-top:44px}
+ .copy{padding-bottom:44px}
+ .scene{margin:0}
+ section{padding:42px 0}
+ .tools{grid-template-columns:repeat(3,1fr);gap:14px}
+ .specs{grid-template-columns:repeat(4,1fr);gap:14px}
+ .top .w{gap:20px}
+ .free{columns:2;column-gap:36px}
+ nav a{padding:13px 12px}
+}
+@media(max-width:400px){.top .w{gap:4px}nav{font-size:14px}nav a{padding:14px 5px}.brand{font-size:18px;gap:6px}.brand svg{width:24px;height:24px}}
+@media(max-width:340px){nav a:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="5" fill="#0f2a52"/><path d="M15.5 4 7 16h6l-1.5 8L20 12h-6z" fill="#f58220"/></svg><span data-name></span></a>
+  <nav aria-label="Main"><a href="#tools">Tools</a><a href="#specs">Specs</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main id="top">
+<div class="hero"><div class="w">
+  <div class="copy">
+    <h1>Rate analysis and MEP design made easy</h1>
+    <p>For electrical and mechanical engineers. Opens on your phone or computer, with nothing to install.</p>
+    <div class="find" id="find">
+      <svg viewBox="0 0 20 20" fill="none" stroke="#51617b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 5 5"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="Search: voltage drop, chiller, DSR" aria-label="Search tools and calculators">
+      <ul id="hits" hidden></ul>
+    </div>
+  </div>
+  <svg class="scene" viewBox="0 0 520 236" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 196H520" stroke="#6f8bb8" stroke-width="2"/>
+    <g stroke="#dbe6f7" stroke-width="2.5"><path d="M92 196V52H330V196M92 100H330M92 148H330M92 196V234H330V196"/></g>
+    <g stroke="#4fc3cf" stroke-width="2.5"><path d="M118 52 124 22H164L170 52M130 22V14H158V22M124 34H164"/><path d="M144 52V62H310V72H106V62H144"/><path d="M130 72l-5 7h16l-5-7M200 72l-5 7h16l-5-7M270 72l-5 7h16l-5-7"/></g>
+    <g stroke="#ffb648" stroke-width="2.5"><path d="M430 170H350V108H106M150 108V114M210 108V114M270 108V114"/><path d="M140 114H160L156 120H144ZM200 114H220L216 120H204ZM260 114H280L276 120H264Z" fill="#ffb648"/></g>
+    <g stroke="#ff6b6b" stroke-width="2.5"><path d="M312 222V84M312 156H106M312 84H290M140 156V161M190 156V161M240 156V161M135 163H145M185 163H195M235 163H245"/><circle cx="280" cy="218" r="9"/><path d="M289 218H312M271 218H250V206"/><path d="M104 206H250V228H104Z"/></g>
+    <path d="M108 214q9-5 18 0t18 0 18 0 18 0 18 0 18 0 18 0 12 0" stroke="#7fb2ff" stroke-width="2"/>
+    <g stroke="#dbe6f7" stroke-width="2.5"><path d="M392 196V158H430V196M400 158V148M411 158V148M422 158V148M399 168V188M407 168V188M415 168V188M423 168V188"/><path d="M448 196V164H508V196M494 164V120H502M456 174H474M456 181H474M456 188H474"/><circle cx="491" cy="180" r="7"/></g>
+    <g stroke="#8ea6cd" stroke-width="2.5"><path d="M40 196V84M26 98H54M30 110H50M40 98 26 98"/><path d="M0 104Q14 104 26 98M54 98Q74 112 92 112"/></g>
+  </svg>
+</div></div>
+<section id="tools"><div class="w"><h2>Tools</h2><ul class="tools" id="tl"></ul></div></section>
+<section class="mist" id="specs"><div class="w"><h2>Calculators by specification</h2>
+  <p class="lead">Based on the CPWD specifications. Choose one to see its calculators.</p><ul class="specs" id="sl"></ul></div></section>
+<section><div class="w"><h2>Free calculators</h2><ul class="free" id="fl"></ul><button class="more" id="more" type="button"></button></div></section>
+<div class="w"><p class="soon" id="soon"></p></div>
+</main>
+<footer id="contact"><div class="w">
+  <h2>Contact</h2>
+  <p>Write to ask about a paid tool, report a mistake or suggest a new calculator.</p>
+  <div id="mail"></div>
+  <p>Compare results with the printed DSR, its correction slips and the relevant codes before using them in an estimate or design.</p>
+  <p>This is an independent website. It is not an official website or tool of CPWD or any government department.</p>
+</div></footer>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const I={rate:'M5 3h14v18H5zM8 7h8M8 11h3M8 15h3M14 11h2M14 15h2',market:'M4 20V10M10 20V4M16 20v-7M22 20H2',calc:'M5 3h14v18H5zM8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01',
+pipe:'M2 8h9a5 5 0 0 1 5 5v9M2 14h7a1 1 0 0 1 1 1v7M2 6v10M8 22h10',panel:'M5 2h14v20H5zM9 6h6M9 10h6M12 14v4',cable:'M2 12h7M15 7h7M15 12h7M15 17h7M9 12l6-5M9 12h6M9 12l6 5',bill:'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6',tool:'M4 4h16v16H4zM9 9h6v6H9z',
+P1:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z',P2:'M12 22V3M5 7h14M7 12h10M5 7v2M19 7v2',SS:'M4 21V9h16v12zM8 9V4M12 9V4M16 9V4M8 13v5M12 13v5M16 13v5',WR:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',FS:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4',DG:'M2 20V9h13v11zM15 13h7v7h-7M12 9V3h4M5 13h6M5 16h6',HV:'M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 4l3 2 3-2M9 20l3-2 3 2'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(I[k]||I.tool)+'"/></svg>';
+const CP='spec-calculators.html#',S={};SPECS.forEach(s=>S[s[0]]=s);
+document.querySelectorAll('[data-name]').forEach(e=>e.textContent=SITE.name);
+TOOLS.forEach((t,i)=>{const on=t.status==='open'&&t.link,li=el('li'),a=el(on?'a':'div','t'+(i?'':' main')),c=el('span','ic'),d=el('div'),h=el('h3','',t.name);
+  if(on)a.href=t.link;c.innerHTML=icon(t.icon);h.append(el('span','tag '+t.price,t.price));
+  d.append(h,el('p','',t.text),el('b',on?'':'wait',on?(t.link[0]==='#'?'Choose specification':'Open'):'Opening soon'));a.append(c,d);li.append(a);$('tl').append(li)});
+SPECS.forEach(([c,n,y,k])=>{const all=CALCS.filter(x=>x[1]===c),li=el('li'),a=el('a','s');a.href=CP+'spec/'+c;a.style.setProperty('--k',k);a.innerHTML=icon(c);
+  a.append(el('strong','',n),el('span','',y),el('span','',all.length+' calculators, '+all.filter(x=>x[3]).length+' free'));li.append(a);$('sl').append(li)});
+/* one free calculator from each specification first */
+const fr=CALCS.filter(x=>x[3]),seen={},rank=fr.map(x=>[seen[x[1]]=(seen[x[1]]||0)+1,SPECS.findIndex(s=>s[0]===x[1]),x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+rank.forEach(([,,x])=>{const li=el('li'),a=el('a'),i=el('i');i.style.setProperty('--k',S[x[1]][3]);a.href=CP+'calc/'+x[0];a.append(i,el('span','',x[2]));li.append(a);$('fl').append(li)});
+$('more').textContent='Show all '+fr.length+' free calculators';
+$('more').onclick=()=>{$('fl').classList.add('all');$('more').hidden=true;$('fl').children[6].firstChild.focus()};
+if(SOON.length){$('soon').append(el('strong','','Coming soon: '),SOON.join(', ')+'.')}else $('soon').hidden=true;
+if(SITE.email){const a=el('a','btn',SITE.email);a.href='mailto:'+SITE.email;$('mail').append(a)}else $('mail').append(el('p','','Contact email will be added shortly.'));
+/* search */
+const ALSO={P1:'wiring light lighting',P2:'cable street light',SS:'substation electrical',WR:'fire pump hydrant firefighting',FS:'fire detector',DG:'generator genset',HV:'ac air conditioning'};
+const X=TOOLS.map((t,i)=>({n:t.name,d:t.status==='open'?'Tool':'Opening soon',p:t.price,h:t.status==='open'&&t.link?t.link:'#tools',k:t.name+' '+t.text+(i?'':' dsr dar aor')}))
+ .concat(SPECS.map(s=>({n:s[1],d:'Specification '+s[2],h:CP+'spec/'+s[0],k:s[1]+' '+s[2]+' '+ALSO[s[0]]})))
+ .concat(CALCS.map(c=>({n:c[2],d:S[c[1]][1],p:c[3]?'Free':'Paid',h:CP+(c[3]?'calc/'+c[0]:'spec/'+c[1]),k:c[2]+' '+S[c[1]][1]+' '+ALSO[c[1]]})))
+ .concat(SOON.map(n=>({n,d:'Coming soon',h:'#soon',k:n})));
+const hits=$('hits'),q=$('q');
+function find(){const w=q.value.toLowerCase().split(/\s+/).filter(Boolean);hits.textContent='';hits.hidden=!w.length;if(!w.length)return;
+  const m=X.filter(x=>w.every(y=>x.k.toLowerCase().includes(y))).map(x=>[w.filter(y=>x.n.toLowerCase().includes(y)).length*2+(x.p==='Free'?1:0),x]).sort((a,b)=>b[0]-a[0]).slice(0,12);
+  if(!m.length){const li=el('li');li.append(el('p','','Nothing found. Try one word, such as cable or pump.'));hits.append(li);return}
+  m.forEach(([,x])=>{const li=el('li'),a=el('a'),s=el('span','',x.n);a.href=x.h;s.append(el('small','',x.d));a.append(s);if(x.p)a.append(el('span','tag '+x.p,x.p));a.onclick=()=>{hits.hidden=true};li.append(a);hits.append(li)})}
+q.oninput=q.onfocus=find;
+q.onkeydown=e=>{if(e.key==='Enter'){const a=hits.querySelector('a');if(a)a.click()}if(e.key==='Escape')hits.hidden=true};
+document.addEventListener('click',e=>{if(!$('find').contains(e.target))hits.hidden=true});
+</script>
+</body>
+</html>
